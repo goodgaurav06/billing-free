@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Shop Billing</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <div>
+    <div id="shopNameHead">Meri Dukan</div>
+    <div id="dateHead"></div>
+  </div>
+  <button class="icon-btn" id="btnSettingsTop" aria-label="Settings">&#9881;</button>
+</header>
+
+<main id="views">
+
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="card hero">
+      <div class="hero-label">Aaj ki Sale</div>
+      <div class="hero-amount" id="homeTodaySale">&#8377;0</div>
+      <div class="hero-sub" id="homeTodayBills">0 bill</div>
+      <div class="pay-row">
+        <div class="pay-chip cash"><span>Cash</span><b id="homeCash">&#8377;0</b></div>
+        <div class="pay-chip online"><span>Online</span><b id="homeOnline">&#8377;0</b></div>
+        <div class="pay-chip udhar"><span>Udhar</span><b id="homeUdhar">&#8377;0</b></div>
+      </div>
+    </div>
+    <div class="quick-row">
+      <button class="btn primary big" id="btnQuickBill">+ Naya Bill</button>
+      <button class="btn big" id="btnQuickScan">&#128247; Scan Bill</button>
+    </div>
+    <div class="card" id="homeUdharCard">
+      <div class="card-title">Total Udhar Baki</div>
+      <div class="big-amount warn" id="homeUdharTotal">&#8377;0</div>
+      <div class="muted" id="homeUdharCount"></div>
+    </div>
+    <div class="card" id="homeLowStockCard">
+      <div class="card-title">&#9888; Kam Stock Wala Saman</div>
+      <div id="homeLowStock"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent Bills</div>
+      <div id="homeRecentBills"></div>
+    </div>
+  </section>
+
+  <!-- BILL -->
+  <section class="view" id="view-bill">
+    <div class="card">
+      <div class="card-title">Saman Add Karo</div>
+      <div class="row">
+        <input id="billSearch" type="text" placeholder="Saman ka naam ya barcode number likho" autocomplete="off">
+        <button class="btn primary" id="btnBillScan">&#128247; Scan</button>
+      </div>
+      <div id="billSearchResults"></div>
+      <button class="btn ghost small" id="btnManualItem">+ Bina stock wala saman (manual)</button>
+    </div>
+
+    <div class="card" id="cartCard">
+      <div class="card-title">Bill ka Saman <span class="muted" id="cartCount"></span></div>
+      <div id="cartList"></div>
+      <div class="totals">
+        <div><span>Subtotal</span><b id="billSubtotal">&#8377;0</b></div>
+        <div id="billGstRow"><span>GST</span><b id="billGst">&#8377;0</b></div>
+        <div class="row discount-row">
+          <span>Discount (&#8377;)</span>
+          <input id="billDiscount" type="number" inputmode="decimal" min="0" value="0">
+        </div>
+        <div class="grand"><span>Total</span><b id="billTotal">&#8377;0</b></div>
+      </div>
+    </div>
+
+    <div class="card" id="paymentCard">
+      <div class="card-title">Customer</div>
+      <input id="custName" type="text" placeholder="Customer ka naam (udhar ke liye zaroori)">
+      <input id="custMobile" type="tel" inputmode="tel" placeholder="Mobile number dalo, purana customer khud aa jayega">
+      <div id="custProfileBox" class="cust-profile hidden"></div>
+      <div class="card-title" style="margin-top:14px">Payment Kaise?</div>
+      <div class="mode-row" id="payModes">
+        <button data-mode="cash" class="mode-btn selected">Cash</button>
+        <button data-mode="online" class="mode-btn">Online</button>
+        <button data-mode="udhar" class="mode-btn">Udhar</button>
+        <button data-mode="half" class="mode-btn">Half Cash<br>+ Half Online</button>
+      </div>
+      <div class="pay-inputs">
+        <label>Cash &#8377;<input id="payCash" type="number" inputmode="decimal" min="0"></label>
+        <label>Online &#8377;<input id="payOnline" type="number" inputmode="decimal" min="0"></label>
+        <label>Udhar &#8377;<input id="payUdhar" type="number" inputmode="decimal" min="0"></label>
+      </div>
+      <div class="muted" id="payBalanceMsg"></div>
+      <div id="payQrBox" class="qr-box hidden">
+        <div class="card-title">Customer ko ye QR scan karwao</div>
+        <img id="payQrImg" alt="Payment QR">
+        <canvas id="payQrCanvas" class="hidden"></canvas>
+        <div class="muted" id="payQrNote"></div>
+      </div>
+      <div class="card-title" style="margin-top:14px">Bill Par Sign</div>
+      <div id="billSignPreview" class="sign-preview hidden"><img id="billSignPreviewImg" alt="Sign"></div>
+      <div class="muted" id="billSignNote"></div>
+      <div class="row">
+        <button class="btn" id="btnBillSign">&#9997; Safed Page Par Sign Karo</button>
+        <button class="btn ghost" id="btnBillSignClear">Sign Hatao</button>
+      </div>
+      <button class="btn primary big full" id="btnSaveBill">Bill Save Karo</button>
+    </div>
+  </section>
+
+  <!-- ITEMS -->
+  <section class="view" id="view-items">
+    <div class="row">
+      <input id="itemSearch" type="text" placeholder="Naam ya barcode se dhundho" autocomplete="off">
+      <button class="btn" id="btnItemScan">&#128247;</button>
+    </div>
+    <button class="btn primary full" id="btnAddItem">+ Naya Saman Add Karo</button>
+    <div class="muted" id="itemCount"></div>
+    <div id="itemList"></div>
+  </section>
+
+  <!-- GRAHAK (customer profiles) -->
+  <section class="view" id="view-customers">
+    <div class="card hero">
+      <div class="hero-label">Grahak Profiles</div>
+      <div class="hero-sub" id="custTotalCount" style="margin:4px 0 0"></div>
+    </div>
+    <input id="custSearch" type="text" placeholder="Grahak ka naam / mobile dhundho" autocomplete="off">
+    <div id="custList"></div>
+  </section>
+
+  <!-- UDHAR -->
+  <section class="view" id="view-udhar">
+    <div class="card hero">
+      <div class="hero-label">Total Udhar Baki</div>
+      <div class="hero-amount" id="udharTotal">&#8377;0</div>
+      <div class="hero-sub" id="udharCustCount"></div>
+    </div>
+    <input id="udharSearch" type="text" placeholder="Customer ka naam / mobile dhundho" autocomplete="off">
+    <div id="udharList"></div>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="view" id="view-reports">
+    <div class="card">
+      <div class="card-title">Report ka Time</div>
+      <div class="mode-row wrap" id="reportPresets">
+        <button data-preset="today" class="mode-btn">Aaj</button>
+        <button data-preset="week" class="mode-btn selected">Is Hafte</button>
+        <button data-preset="last7" class="mode-btn">Pichhle 7 Din</button>
+        <button data-preset="month" class="mode-btn">Is Mahine</button>
+      </div>
+      <div class="row">
+        <label class="date-label">Se<input id="repFrom" type="date"></label>
+        <label class="date-label">Tak<input id="repTo" type="date"></label>
+      </div>
+      <div class="pay-row">
+        <div class="pay-chip"><span>Total Sale</span><b id="repSale">&#8377;0</b></div>
+        <div class="pay-chip cash"><span>Cash</span><b id="repCash">&#8377;0</b></div>
+        <div class="pay-chip online"><span>Online</span><b id="repOnline">&#8377;0</b></div>
+        <div class="pay-chip udhar"><span>Udhar</span><b id="repUdhar">&#8377;0</b></div>
+      </div>
+      <div class="muted" id="repBillCount"></div>
+      <button class="btn primary big full" id="btnExcel">&#11015; Excel File Download Karo (.xlsx)</button>
+      <div class="muted center">Excel phone ke Downloads folder me save hogi</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Is Time ke Bills</div>
+      <div id="repBillList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Data Backup</div>
+      <p class="muted">Phone badlo ya app delete ho jaye to data bachane ke liye backup file bana ke rakh lo.</p>
+      <button class="btn full" id="btnBackupExport">Backup File Banao (JSON)</button>
+      <button class="btn full" id="btnBackupImport">Backup File Se Data Wapas Lao</button>
+      <input type="file" id="backupFile" accept=".json,application/json" class="hidden">
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings">
+    <div class="card">
+      <div class="card-title">Dukan ki Jaankari</div>
+      <label>Dukan ka naam<input id="setShopName" type="text" placeholder="Jaise: Gaurav General Store"></label>
+      <label>Owner ka naam<input id="setOwner" type="text" placeholder="Tumhara naam"></label>
+      <label>Mobile number<input id="setMobile" type="tel" inputmode="tel"></label>
+      <label>Address<input id="setAddress" type="text" placeholder="Dukan ka address"></label>
+      <label>UPI ID (optional)<input id="setUpi" type="text" placeholder="jaise naam@okhdfcbank"></label>
+      <div class="muted">UPI ID daloge to bill ke amount ka QR khud ban jayega.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Mera Payment QR</div>
+      <div class="qr-box">
+        <img id="setQrPreview" alt="Payment QR" class="hidden">
+        <div class="muted" id="setQrEmpty">Abhi QR nahi lagaya. Apne PhonePe / GPay / Paytm QR ki photo lagao.</div>
+      </div>
+      <button class="btn primary full" id="btnQrUpload">QR Photo Lagao / Badlo</button>
+      <button class="btn ghost full" id="btnQrRemove">QR Hatao</button>
+      <input type="file" id="qrFile" accept="image/*" class="hidden">
+    </div>
+    <div class="card">
+      <div class="card-title">Mera Pakka Sign</div>
+      <div class="muted">Ek baar sign kar do, phir har bill, print aur PDF par apne aap lag jayega. Chaaho to har bill par alag sign bhi kar sakte ho.</div>
+      <div id="setSignPreview" class="sign-preview hidden"><img id="setSignPreviewImg" alt="Sign"></div>
+      <div class="muted" id="setSignEmpty">Abhi pakka sign nahi kiya.</div>
+      <button class="btn primary full" id="btnSetSign">&#9997; Safed Page Par Sign Karo</button>
+      <button class="btn ghost full" id="btnSetSignRemove">Sign Hatao</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Bill Ke Niche Terms &amp; Policy</div>
+      <div class="muted">Ye niyam har bill, print aur PDF ke niche dikhenge. Apne hisaab se badal sakte ho.</div>
+      <textarea id="setTerms" rows="7"></textarea>
+    </div>
+    <button class="btn primary big full" id="btnSaveSettings">Settings Save Karo</button>
+    <div class="muted center" style="margin-top:12px">Shop Billing v1.1 &bull; Data sirf isi phone me save hota hai, internet nahi chahiye.</div>
+  </section>
+</main>
+
+<nav id="bottomNav">
+  <button data-view="home" class="nav-btn selected"><span class="nav-ico">&#127968;</span>Home</button>
+  <button data-view="bill" class="nav-btn"><span class="nav-ico">&#129534;</span>Bill</button>
+  <button data-view="items" class="nav-btn"><span class="nav-ico">&#128230;</span>Saman</button>
+  <button data-view="customers" class="nav-btn"><span class="nav-ico">&#128101;</span>Grahak</button>
+  <button data-view="udhar" class="nav-btn"><span class="nav-ico">&#128214;</span>Udhar</button>
+  <button data-view="reports" class="nav-btn"><span class="nav-ico">&#128202;</span>Report</button>
+</nav>
+
+<!-- Item form modal -->
+<div class="modal hidden" id="itemModal">
+  <div class="modal-box">
+    <div class="modal-head"><b id="itemModalTitle">Naya Saman</b><button class="icon-btn close-modal" data-close="itemModal">&#10005;</button></div>
+    <input type="hidden" id="itId">
+    <label>Saman ka naam *<input id="itName" type="text" placeholder="Jaise: Tata Namak 1kg"></label>
+    <label>Category<input id="itCategory" type="text" placeholder="Jaise: Kirana, Cosmetic..."></label>
+    <label>Barcode number
+      <span class="row">
+        <input id="itBarcode" type="text" inputmode="numeric" placeholder="Khali chhodo, khud ban jayega">
+        <button class="btn" id="btnItScan" type="button">&#128247;</button>
+        <button class="btn" id="btnItGenBarcode" type="button">Banao</button>
+      </span>
+    </label>
+    <div class="row">
+      <label>Bechne ka rate &#8377; *<input id="itPrice" type="number" inputmode="decimal" min="0"></label>
+      <label>Khareed rate &#8377;<input id="itCost" type="number" inputmode="decimal" min="0"></label>
+    </div>
+    <div class="row">
+      <label>Stock kitna hai<input id="itStock" type="number" inputmode="decimal" min="0" value="0"></label>
+      <label>Unit
+        <select id="itUnit">
+          <option>piece</option><option>packet</option><option>kg</option><option>gram</option>
+          <option>litre</option><option>ml</option><option>dozen</option><option>box</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label>GST % (agar hai)<input id="itGst" type="number" inputmode="decimal" min="0" value="0"></label>
+      <label>Kam stock alert<input id="itMinStock" type="number" inputmode="numeric" min="0" value="5"></label>
+    </div>
+    <button class="btn primary big full" id="btnSaveItem">Saman Save Karo</button>
+  </div>
+</div>
+
+<!-- Label modal -->
+<div class="modal hidden" id="labelModal">
+  <div class="modal-box">
+    <div class="modal-head"><b>Barcode Label</b><button class="icon-btn close-modal" data-close="labelModal">&#10005;</button></div>
+    <div id="labelPreview"></div>
+    <label>Kitne label print karne hain?
+      <input id="labelQty" type="number" inputmode="numeric" min="1" max="200" value="10">
+    </label>
+    <button class="btn primary big full" id="btnPrintLabels">&#128424; Label Print Karo</button>
+    <div class="muted center">Print me "Save as PDF" bhi chun sakte ho</div>
+  </div>
+</div>
+
+<!-- Scanner modal -->
+<div class="modal hidden" id="scanModal">
+  <div class="modal-box">
+    <div class="modal-head"><b>Barcode Scan Karo</b><button class="icon-btn" id="btnCloseScan">&#10005;</button></div>
+    <div id="scannerBox"></div>
+    <div class="muted center" id="scanMsg">Camera ke saamne barcode rakho</div>
+    <button class="btn full" id="btnScanManual">Camera nahi chal raha? Number type karo</button>
+  </div>
+</div>
+
+<!-- Bill view modal -->
+<div class="modal hidden" id="billModal">
+  <div class="modal-box">
+    <div class="modal-head"><b id="billModalTitle">Bill</b><button class="icon-btn close-modal" data-close="billModal">&#10005;</button></div>
+    <div id="billReceipt"></div>
+    <button class="btn primary big full" id="btnPdfBill">&#11015; Bill PDF Download Karo</button>
+    <div class="muted center">PDF Downloads me save hogi, wahan se print bhi kar sakte ho</div>
+    <div class="row">
+      <button class="btn" id="btnPrintBill">&#128424; Print</button>
+      <button class="btn" id="btnShareBill">Share / WhatsApp</button>
+      <button class="btn" id="btnSignBillLater">&#9997; Sign Karo</button>
+    </div>
+    <button class="btn danger ghost full" id="btnCancelBill">Bill Cancel / Return (stock wapas)</button>
+  </div>
+</div>
+
+<!-- Udhar detail modal -->
+<div class="modal hidden" id="udharModal">
+  <div class="modal-box">
+    <div class="modal-head"><b id="udharModalTitle">Udhar</b><button class="icon-btn close-modal" data-close="udharModal">&#10005;</button></div>
+    <div id="udharDetail"></div>
+    <div class="card-title" style="margin-top:10px">Udhar ka Payment Lena</div>
+    <label>Amount &#8377;<input id="udharPayAmount" type="number" inputmode="decimal" min="0"></label>
+    <div class="mode-row" id="udharPayModes">
+      <button data-mode="cash" class="mode-btn selected">Cash Mila</button>
+      <button data-mode="online" class="mode-btn">Online Mila</button>
+    </div>
+    <button class="btn primary big full" id="btnUdharPay">Payment Save Karo</button>
+  </div>
+</div>
+
+<!-- Signature modal: safed page -->
+<div class="modal hidden" id="signModal">
+  <div class="modal-box">
+    <div class="modal-head"><b id="signModalTitle">Sign Karo</b><button class="icon-btn" id="btnSignCancel">&#10005;</button></div>
+    <div class="muted">Neeche safed page par ungli se apna sign karo, jaise kagaz par karte ho.</div>
+    <canvas id="signCanvas"></canvas>
+    <div class="row">
+      <button class="btn" id="btnSignClear">Saaf Karo (Dobara)</button>
+      <button class="btn primary" id="btnSignDone">&#10003; Ho Gaya, Sign Lagao</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer profile modal -->
+<div class="modal hidden" id="custModal">
+  <div class="modal-box">
+    <div class="modal-head"><b id="custModalTitle">Grahak Profile</b><button class="icon-btn close-modal" data-close="custModal">&#10005;</button></div>
+    <div id="custDetail"></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<div id="printArea"></div>
+
+<script src="lib/JsBarcode.all.min.js"></script>
+<script src="lib/qrcode.min.js"></script>
+<script src="lib/qrcode_UTF8.js"></script>
+<script src="lib/html5-qrcode.min.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

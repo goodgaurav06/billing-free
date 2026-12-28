@@ -1,0 +1,6 @@
+*.keystore
+*.jks
+*.apk
+build/
+toolchain/
+local.properties
